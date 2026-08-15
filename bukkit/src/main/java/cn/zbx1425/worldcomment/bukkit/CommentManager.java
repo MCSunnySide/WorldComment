@@ -61,6 +61,12 @@ public class CommentManager {
     /**
      * Restore (rollback) deleted comments: clear the deleted flag and notify all
      * clients. Returns the number of restored entries.
+     *
+     * Note: the broadcast uses INSERT semantics (isUpdate=false). The mod client's
+     * acceptUpdate() only patches entries that already exist in its region cache;
+     * deleted comments were already removed from the cache, so an update broadcast
+     * would be a no-op and the restored comment would not appear until the client
+     * re-requests the region. Insert semantics re-adds it immediately.
      */
     public int rollbackDeleted(List<CommentEntry> entries) {
         List<CommentEntry> toRestore = entries.stream().filter(e -> e.deleted).toList();
@@ -68,7 +74,7 @@ public class CommentManager {
         store.updateDeletedFlag(toRestore, false);
         for (CommentEntry entry : toRestore) {
             entry.deleted = false;
-            broadcastEntryUpdate(entry, true);
+            broadcastEntryUpdate(entry, false);
         }
         LOGGER.info("Rollback restored {} deleted comments", toRestore.size());
         return toRestore.size();

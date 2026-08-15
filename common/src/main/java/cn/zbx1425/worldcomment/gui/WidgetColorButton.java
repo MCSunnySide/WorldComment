@@ -8,7 +8,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 #if MC_VERSION >= "12106" import net.minecraft.client.renderer.RenderPipelines; #endif
 import net.minecraft.network.chat.Component;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.util.Mth;
 
 #if MC_VERSION >= "12000" import java.util.function.Supplier; #endif
@@ -22,14 +26,18 @@ public class WidgetColorButton extends Button implements IGuiCommon {
         this.color = color;
     }
 
-#if MC_VERSION >= "12100"
+#if MC_VERSION >= "12111"
+private static final WidgetSprites SPRITES = new WidgetSprites(Identifier.withDefaultNamespace("widget/button"), Identifier.withDefaultNamespace("widget/button_disabled"), Identifier.withDefaultNamespace("widget/button_highlighted"));
+#elif MC_VERSION >= "12100"
 private static final WidgetSprites SPRITES = new WidgetSprites(ResourceLocation.withDefaultNamespace("widget/button"), ResourceLocation.withDefaultNamespace("widget/button_disabled"), ResourceLocation.withDefaultNamespace("widget/button_highlighted"));
 #elif MC_VERSION >= "12002"
     private static final WidgetSprites SPRITES = new WidgetSprites(new ResourceLocation("widget/button"), new ResourceLocation("widget/button_disabled"), new ResourceLocation("widget/button_highlighted"));
 #endif
 
     @Override
-#if MC_VERSION >= "12000"
+#if MC_VERSION >= "12110"
+    protected void renderContents(GuiGraphics guiParam, int mouseX, int mouseY, float partialTick) {
+#elif MC_VERSION >= "12000"
     protected void renderWidget(GuiGraphics guiParam, int mouseX, int mouseY, float partialTick) {
 #else
     public void render(PoseStack guiParam, int mouseX, int mouseY, float partialTick) {
@@ -55,7 +63,15 @@ private static final WidgetSprites SPRITES = new WidgetSprites(ResourceLocation.
         guiGraphics.disableBlend();
         guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
         int i = this.active ? 0xFFFFFF : 0xA0A0A0;
+#if MC_VERSION >= "12110"
+        Component labelText = this.getMessage();
+        guiGraphics.getGuiParam().drawString(minecraft.font, labelText,
+                this.getX() + (this.getWidth() - minecraft.font.width(labelText)) / 2,
+                this.getY() + (this.getHeight() - 8) / 2,
+                i | Mth.ceil(this.alpha * 255.0f) << 24);
+#else
         this.renderString(guiGraphics.getGuiParam(), minecraft.font, i | Mth.ceil(this.alpha * 255.0f) << 24);
+#endif
     }
 
     private int getTextureY() {

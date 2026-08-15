@@ -8,7 +8,11 @@ import cn.zbx1425.worldcomment.util.FrameTask;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+#if MC_VERSION >= "12111"
+import net.minecraft.util.Util;
+#else
 import net.minecraft.Util;
+#endif
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.sounds.SoundEvent;

@@ -11,6 +11,9 @@ import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.GameType;
+#if MC_VERSION >= "12111"
+import net.minecraft.server.permissions.Permissions;
+#endif
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -168,7 +171,7 @@ public class ClientConfig {
 
     public boolean canAccessBuildMarkers(Minecraft minecraft) {
         return switch (serverIssuedConfig.allowMarkerUsage) {
-            case OP -> minecraft.player.hasPermissions(2);
+            case OP -> #if MC_VERSION >= "12111" minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) #else minecraft.player.hasPermissions(2) #endif;
             case CREATIVE -> minecraft.gameMode.getPlayerMode() == GameType.CREATIVE;
             case ALL -> true;
             default -> false;
@@ -177,7 +180,7 @@ public class ClientConfig {
 
     public boolean isCommentVisible(Minecraft minecraft, CommentEntry comment) {
         if (!transientPreference.commentVisibilityMask) return false;
-        if (comment.initiator.equals(minecraft.player.getGameProfile().getId())
+        if (comment.initiator.equals(minecraft.player #if MC_VERSION >= "12111" .nameAndId().id() #else .getGameProfile().getId() #endif)
             && (System.currentTimeMillis() - comment.timestamp) < 30000) {
             // Show a newly placed comment to its owner for 30 seconds.
             return true;

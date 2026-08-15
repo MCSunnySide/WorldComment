@@ -6,7 +6,11 @@ import cn.zbx1425.worldcomment.data.network.upload.LocalStorageUploader;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
@@ -16,7 +20,7 @@ import java.util.Arrays;
 
 public class PacketImageDownloadS2C {
 
-    public static final ResourceLocation IDENTIFIER = Main.id("image_download");
+    public static final #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif IDENTIFIER = Main.id("image_download");
 
     public static void send(ServerPlayer target, String fileName, byte[] imageData) {
         int totalChunks = (imageData.length + LocalStorageUploader.IMAGE_CHUNK_SIZE - 1) / LocalStorageUploader.IMAGE_CHUNK_SIZE;

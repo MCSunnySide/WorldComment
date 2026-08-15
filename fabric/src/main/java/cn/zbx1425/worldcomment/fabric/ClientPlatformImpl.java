@@ -9,7 +9,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 
 import java.util.function.Consumer;
 
@@ -19,7 +23,7 @@ public class ClientPlatformImpl {
         KeyBindingHelper.registerKeyBinding(keyMapping);
     }
 
-    public static void registerNetworkReceiver(ResourceLocation resourceLocation, Consumer<FriendlyByteBuf> consumer) {
+    public static void registerNetworkReceiver(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif resourceLocation, Consumer<FriendlyByteBuf> consumer) {
 #if MC_VERSION >= "12100"
         MainFabric.PACKET_REGISTRY.registerNetworkReceiverS2C(resourceLocation, consumer);
 #else
@@ -45,7 +49,7 @@ public class ClientPlatformImpl {
         ClientTickEvents.START_CLIENT_TICK.register(consumer::accept);
     }
 
-    public static void sendPacketToServer(ResourceLocation id, FriendlyByteBuf packet) {
+    public static void sendPacketToServer(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif id, FriendlyByteBuf packet) {
 #if MC_VERSION >= "12100"
         MainFabric.PACKET_REGISTRY.sendC2S(id, packet);
 #else

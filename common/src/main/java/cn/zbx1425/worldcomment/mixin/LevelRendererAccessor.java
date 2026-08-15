@@ -8,6 +8,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(LevelRenderer.class)
 public interface LevelRendererAccessor {
 
+#if MC_VERSION < "12111"
     @Accessor
     Frustum getCullingFrustum();
+#endif
 }

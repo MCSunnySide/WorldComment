@@ -10,7 +10,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+#if MC_VERSION >= "12111"
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+#else
 import net.minecraft.client.renderer.RenderType;
+#endif
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -27,7 +31,7 @@ public class CommentWorldRenderer implements IGuiCommon {
     public static void renderComment(VertexConsumer vertices, PoseStack matrices, CommentEntry comment,
                                      boolean focused, boolean showIcon) {
         Minecraft minecraft = Minecraft.getInstance();
-        Vec3 cameraPos = minecraft.cameraEntity.position();
+        Vec3 cameraPos = minecraft.getCameraEntity().position();
 
         RANDOM.setSeed(comment.id);
         matrices.pushPose();
@@ -96,7 +100,11 @@ public class CommentWorldRenderer implements IGuiCommon {
 
     public static void renderComments(MultiBufferSource buffers, PoseStack matrices) {
         long currentTime = System.currentTimeMillis();
+#if MC_VERSION >= "12111"
+        VertexConsumer vertices = buffers.getBuffer(RenderTypes.entityTranslucent(ATLAS_LOCATION));
+#else
         VertexConsumer vertices = buffers.getBuffer(RenderType.entityTranslucent(ATLAS_LOCATION));
+#endif
         for (Map.Entry<BlockPos, List<CommentEntry>> blockData : ClientRayPicking.visibleComments.entrySet()) {
             for (int i = 0; i < blockData.getValue().size(); i++) {
                 CommentEntry comment = blockData.getValue().get(i);

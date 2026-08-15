@@ -47,7 +47,7 @@ public class MainForge {
 
 #if MC_VERSION >= "12100"
 		eventBus.register(ModEventBusListener.class);
-		if (FMLEnvironment.dist.isClient()) {
+		if (FMLEnvironment.getDist().isClient()) {
 #else
 		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
 #endif

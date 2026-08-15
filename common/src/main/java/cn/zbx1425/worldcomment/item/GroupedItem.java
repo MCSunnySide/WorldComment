@@ -2,7 +2,11 @@ package cn.zbx1425.worldcomment.item;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 
@@ -14,7 +18,7 @@ public interface GroupedItem {
     #if MC_VERSION >= "12000" ResourceKey<CreativeModeTab> #else CreativeModeTab #endif getTab();
 
     static Item.Properties createProperties(Function<Item.Properties, Item.Properties> properties,
-                ResourceLocation id,
+                #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif id,
                 Supplier<#if MC_VERSION >= "12000" ResourceKey<CreativeModeTab> #else CreativeModeTab #endif> getTab) {
         return properties.apply(new Item.Properties()
         #if MC_VERSION < "12000"

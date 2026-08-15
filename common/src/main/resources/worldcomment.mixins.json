@@ -12,7 +12,8 @@
     "LevelRendererAccessor",
     "LevelRendererMixin",
     "NativeImageAccessor",
-    "PauseScreenMixin"
+    "PauseScreenMixin",
+    "ScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

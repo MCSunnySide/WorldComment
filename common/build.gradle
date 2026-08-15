@@ -14,5 +14,6 @@ architectury {
 loom {
 	mixin {
 		defaultRefmapName = "worldcomment.refmap.json"
+		useLegacyMixinAp = true
 	}
 }

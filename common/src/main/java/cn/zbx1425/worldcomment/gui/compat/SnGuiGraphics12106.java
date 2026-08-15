@@ -7,7 +7,11 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
@@ -42,12 +46,12 @@ public class SnGuiGraphics12106 implements ISnGuiGraphics {
     }
 
     @Override
-    public void blit(ResourceLocation atlasLocation, int x, int y, int padLeft, int padTop, int uOffset, int vOffset, int padLeft1, int padTop1, int texWidth, int texHeight) {
+    public void blit(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif atlasLocation, int x, int y, int padLeft, int padTop, int uOffset, int vOffset, int padLeft1, int padTop1, int texWidth, int texHeight) {
         sink.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y, uOffset, vOffset, padLeft, padTop, padLeft1, padTop1, texWidth, texHeight, currentColor);
     }
 
     @Override
-    public void blit(ResourceLocation atlasLocation, int x, int y, int uOffset, int vOffset, int uWidth, int vHeight) {
+    public void blit(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif atlasLocation, int x, int y, int uOffset, int vOffset, int uWidth, int vHeight) {
         sink.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y, (float)uOffset, vOffset, uWidth, vHeight, 256, 256);
     }
 
@@ -118,8 +122,13 @@ public class SnGuiGraphics12106 implements ISnGuiGraphics {
 
     @Override
     public void blit(AbstractTexture texture, int x1, int y1, int x2, int y2) {
+#if MC_VERSION >= "12111"
+        ((GuiGraphicsAccessor)sink).invokeSubmitBlit(RenderPipelines.GUI_TEXTURED, texture.getTextureView(), texture.getSampler(),
+                x1, y1, x2, y2, 0, 1, 0, 1, -1);
+#else
         ((GuiGraphicsAccessor)sink).invokeSubmitBlit(RenderPipelines.GUI_TEXTURED, texture.getTextureView(),
                 x1, y1, x2, y2, 0, 1, 0, 1, -1);
+#endif
     }
 
     @Override

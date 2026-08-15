@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 
 public class ScreenshotConfigScreen extends Screen implements IGuiCommon {
 
+    private final Screen parentScreen;
     private boolean prevHideGui;
 
     private static final int CONTAINER_PADDING_X = 8;
@@ -23,8 +24,9 @@ public class ScreenshotConfigScreen extends Screen implements IGuiCommon {
     private net.minecraft.client.gui.components.Checkbox cbIncludeHud, cbIncludeComments;
     private Button btnOk;
 
-    public ScreenshotConfigScreen() {
+    public ScreenshotConfigScreen(Screen parentScreen) {
         super(Component.literal("Screenshot Config"));
+        this.parentScreen = parentScreen;
         prevHideGui = Minecraft.getInstance().options.hideGui;
     }
 
@@ -112,6 +114,10 @@ public class ScreenshotConfigScreen extends Screen implements IGuiCommon {
         minecraft.options.hideGui = prevHideGui;
         MainClient.CLIENT_CONFIG.transientPreference.commentVisibilityMask = true;
         Screenshot.isGrabbing = false;
-        super.onClose();
+        if (parentScreen != null) {
+            minecraft.setScreen(parentScreen);
+        } else {
+            super.onClose();
+        }
     }
 }

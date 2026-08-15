@@ -1,0 +1,57 @@
+plugins {
+    id 'java'
+    id 'io.github.goooler.shadow' version '8.1.8'
+}
+
+group = 'worldcomment'
+version = '0.5.0-rc.2+1.21.11'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+configurations {
+    shadowImpl
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    compileOnly 'io.netty:netty-buffer:4.1.115.Final'
+    compileOnly 'org.slf4j:slf4j-api:2.0.9'
+
+    shadowImpl 'org.xerial:sqlite-jdbc:3.45.1.0'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'io.netty:netty-buffer:4.1.115.Final'
+    testImplementation 'org.xerial:sqlite-jdbc:3.45.1.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(21)
+}
+
+test {
+    useJUnitPlatform()
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    configurations = [project.configurations.shadowImpl]
+    exclude 'META-INF/versions/**'
+    exclude 'module-info.class'
+    manifest {
+        attributes 'Implementation-Title': 'WorldComment Bukkit Adapter',
+                'Implementation-Version': project.version
+    }
+}
+
+assemble.dependsOn shadowJar

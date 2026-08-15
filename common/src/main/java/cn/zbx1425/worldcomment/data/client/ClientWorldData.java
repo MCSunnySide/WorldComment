@@ -11,7 +11,11 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.ArrayList;
@@ -27,7 +31,7 @@ public class ClientWorldData {
 
     public static final long REGION_TTL = 300000;
 
-    public ResourceLocation level;
+    public #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif level;
 
     public ProximityCommentSet proximityCommentSet = new ProximityCommentSet(16, 150 * 1000);
 
@@ -37,8 +41,8 @@ public class ClientWorldData {
             if (minecraft.player == null || minecraft.level == null) return;
             long currentTime = System.currentTimeMillis();
 
-            if (minecraft.level.dimension().location() != this.level) {
-                this.level = minecraft.level.dimension().location();
+            if (minecraft.level.dimension() #if MC_VERSION >= "12111" .identifier() #else .location() #endif != this.level) {
+                this.level = minecraft.level.dimension() #if MC_VERSION >= "12111" .identifier() #else .location() #endif;
                 clear();
             }
 
@@ -57,7 +61,7 @@ public class ClientWorldData {
                 }
             }
             if (regionsToRequest.size() > 0) {
-                PacketRegionRequestC2S.ClientLogics.send(minecraft.level.dimension().location(), regionsToRequest);
+                PacketRegionRequestC2S.ClientLogics.send(minecraft.level.dimension() #if MC_VERSION >= "12111" .identifier() #else .location() #endif, regionsToRequest);
             }
 
             for (ObjectIterator<Long2LongMap.Entry> it = regionExpiry.long2LongEntrySet().iterator(); it.hasNext(); ) {
@@ -80,7 +84,7 @@ public class ClientWorldData {
         }
     }
 
-    public void acceptRegions(ResourceLocation level, Long2ObjectMap<List<CommentEntry>> regions) {
+    public void acceptRegions(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif level, Long2ObjectMap<List<CommentEntry>> regions) {
         synchronized (this) {
             if (!level.equals(this.level)) return;
             long currentTime = System.currentTimeMillis();

@@ -170,7 +170,7 @@ public class CommentToolScreen extends Screen implements IGuiCommon {
         btnScreenshotConfig = new WidgetColorButton(
                 0, baseY, CommentTypeButton.BTN_WIDTH * 2, SQ_SIZE,
                 Component.translatable("gui.worldcomment.screenshot_config"), 0xFFAAAAAA, sender -> {
-                    minecraft.setScreen(new ScreenshotConfigScreen());
+                    minecraft.setScreen(new ScreenshotConfigScreen(this));
                 }
         );
         addRenderableWidget(btnScreenshotConfig);

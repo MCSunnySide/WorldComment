@@ -40,7 +40,11 @@ public class ClientRayPicking {
                 BlockPos bp = blockData.getKey();
                 AABB blockHitArea = new AABB(bp.getX(), bp.getY(), bp.getZ(),
                         bp.getX() + 1, bp.getY() + 3, bp.getZ() + 1);
+#if MC_VERSION >= "12111"
+                Frustum cullingFrustum = minecraft.levelRenderer.getCapturedFrustum();
+#else
                 Frustum cullingFrustum = ((LevelRendererAccessor)minecraft.levelRenderer).getCullingFrustum();
+#endif
                 if (cullingFrustum != null && !cullingFrustum.isVisible(blockHitArea)) continue;
                 Optional<Vec3> clipPos = blockHitArea.clip(pickStart, pickEnd);
                 boolean isPicked = clipPos.isPresent() && clipPos.get().distanceToSqr(pickStart) < vanillaDistSqr;

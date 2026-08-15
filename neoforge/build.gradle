@@ -3,7 +3,9 @@ plugins {
 }
 
 loom {
-
+	mixin {
+		useLegacyMixinAp = true
+	}
 }
 
 architectury {

@@ -5,14 +5,18 @@ import cn.zbx1425.worldcomment.data.ServerWorldMeta;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
 public class PacketClientConfigS2C {
 
-    public static final ResourceLocation IDENTIFIER = Main.id("client_config");
+    public static final #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif IDENTIFIER = Main.id("client_config");
 
     public static void send(ServerPlayer target, ServerWorldMeta worldMeta, ServerConfig config) {
         ClientConfig.ServerIssuedConfig clientCfg = new ClientConfig.ServerIssuedConfig(config);

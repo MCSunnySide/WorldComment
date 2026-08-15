@@ -7,7 +7,11 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 
@@ -25,7 +29,7 @@ public class CommentEntry {
 
     public long id;
     public long timestamp;
-    public ResourceLocation level;
+    public #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif level;
     public ChunkPos region;
     public BlockPos location;
     public UUID initiator;
@@ -43,19 +47,19 @@ public class CommentEntry {
     public CommentEntry(Player initiator, boolean isAnonymous, int messageType, String message) {
         id = ServerWorldData.SNOWFLAKE.nextId();
         timestamp = System.currentTimeMillis();
-        level = initiator #if MC_VERSION >= "12000" .level() #else .level #endif .dimension().location();
-        this.initiator = initiator.getGameProfile().getId();
+        level = initiator #if MC_VERSION >= "12000" .level() #else .level #endif .dimension() #if MC_VERSION >= "12111" .identifier() #else .location() #endif;
+        this.initiator = initiator #if MC_VERSION >= "12111" .nameAndId().id() #else .getGameProfile().getId() #endif;
         if (isAnonymous) {
             initiatorName = "";
         } else {
-            initiatorName = initiator.getGameProfile().getName();
+            initiatorName = initiator #if MC_VERSION >= "12111" .nameAndId().name() #else .getGameProfile().getName() #endif;
         }
         this.messageType = messageType;
         this.message = message;
         deleted = false;
     }
 
-    public CommentEntry(ResourceLocation level, FriendlyByteBuf src, boolean fromFile) {
+    public CommentEntry(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif level, FriendlyByteBuf src, boolean fromFile) {
         fileOffset = src.readerIndex();
 
         deleted = src.readBoolean();
@@ -153,14 +157,14 @@ public class CommentEntry {
 
     public ByteBuf toBinaryBuffer() {
         FriendlyByteBuf dest = new FriendlyByteBuf(Unpooled.buffer(512));
-        dest.writeResourceLocation(level);
+        dest.#if MC_VERSION >= "12111" writeIdentifier #else writeResourceLocation #endif(level);
         writeBuffer(dest, false);
         return dest;
     }
 
     public static CommentEntry fromBinaryBuffer(ByteBuf buf) {
         FriendlyByteBuf src = new FriendlyByteBuf(buf);
-        ResourceLocation level = src.readResourceLocation();
+        #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif level = src.#if MC_VERSION >= "12111" readIdentifier #else readResourceLocation #endif();
         return new CommentEntry(level, src, false);
     }
 

@@ -8,7 +8,11 @@ import cn.zbx1425.worldcomment.data.network.upload.ImageUploader;
 import cn.zbx1425.worldcomment.data.network.upload.S3PreSignedUploader;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -16,7 +20,7 @@ import java.util.UUID;
 
 public class PacketPreSignRequestC2S {
 
-    public static final ResourceLocation IDENTIFIER = Main.id("presign_request");
+    public static final #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif IDENTIFIER = Main.id("presign_request");
 
     public static class ClientLogics {
 
@@ -33,13 +37,13 @@ public class PacketPreSignRequestC2S {
         long jobId = buffer.readLong();
         UUID instanceId = buffer.readUUID();
         String initiatorName = buffer.readUtf();
-        CommentAffinityInfo comment = new CommentAffinityInfo(initiator.getGameProfile().getId(), initiatorName);
+        CommentAffinityInfo comment = new CommentAffinityInfo(initiator #if MC_VERSION >= "12111" .nameAndId().id() #else .getGameProfile().getId() #endif, initiatorName);
 
         ImageUploader uploader = Main.SERVER_CONFIG.imageUploaders.value.stream()
                 .filter(i -> i.instanceId.equals(instanceId)).findFirst().orElse(null);
         if (!(uploader instanceof S3PreSignedUploader preSignUploader)) {
             Main.LOGGER.warn("Received invalid presign request from {}, instanceId: {}",
-                    initiator.getGameProfile().getName(), instanceId);
+                    initiator #if MC_VERSION >= "12111" .nameAndId().name() #else .getGameProfile().getName() #endif, instanceId);
             PacketPreSignResponseS2C.sendException(initiator, jobId, new Exception("Invalid uploader instanceId"));
             return;
         }

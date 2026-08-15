@@ -62,7 +62,11 @@ public class WidgetSnToggleButton extends AbstractWidget implements IGuiCommon {
     }
 
     @Override
+#if MC_VERSION >= "12109"
+    public void onClick(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+#else
     public void onClick(double mouseX, double mouseY) {
+#endif
         MainClient.CLIENT_CONFIG.perServerPreference.commentVisibilityPreference = !MainClient.CLIENT_CONFIG.perServerPreference.commentVisibilityPreference;
         MainClient.CLIENT_CONFIG.perServerPreference.isDirty = true;
     }

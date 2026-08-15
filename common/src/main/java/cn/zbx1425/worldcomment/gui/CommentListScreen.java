@@ -12,6 +12,7 @@ import cn.zbx1425.worldcomment.util.FrameTask;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
+#if MC_VERSION >= "12111" import net.minecraft.server.permissions.Permissions; #endif
 #if MC_VERSION >= "12000" import net.minecraft.client.gui.GuiGraphics; #else import cn.zbx1425.worldcomment.util.compat.GuiGraphics; #endif
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -106,7 +107,7 @@ public class CommentListScreen extends Screen implements IGuiCommon {
                     commentListOffset = 0;
                     lastRequestNonce = ServerWorldData.SNOWFLAKE.nextId();
                     PacketCollectionRequestC2S.ClientLogics.sendPlayer(
-                            minecraft.player.getGameProfile().getId(), lastRequestNonce);
+                            minecraft.player #if MC_VERSION >= "12111" .nameAndId().id() #else .getGameProfile().getId() #endif, lastRequestNonce);
                 }
             }
         }
@@ -162,8 +163,8 @@ public class CommentListScreen extends Screen implements IGuiCommon {
                     imgAreaWidth / 2);
             widget.render(guiParam, mouseX, mouseY, partialTick);
 
-            boolean canDelete = minecraft.player.hasPermissions(3)
-                    || minecraft.player.getGameProfile().getId().equals(comment.initiator);
+            boolean canDelete = #if MC_VERSION >= "12111" minecraft.player.permissions().hasPermission(Permissions.COMMANDS_ADMIN) #else minecraft.player.hasPermissions(3) #endif
+                    || minecraft.player #if MC_VERSION >= "12111" .nameAndId().id() #else .getGameProfile().getId() #endif .equals(comment.initiator);
             if (canDelete) {
                 int deleteBtnX = 100 + 18, deleteBtnY = height - 20 - 22;
                 guiGraphics.blit(ATLAS_LOCATION, deleteBtnX, deleteBtnY, 20, 20,
@@ -199,8 +200,8 @@ public class CommentListScreen extends Screen implements IGuiCommon {
                             236, 60, 20, 20, 256, 256);
                     }
 
-                boolean canDelete = minecraft.player.hasPermissions(3)
-                        || minecraft.player.getGameProfile().getId().equals(comment.initiator);
+                boolean canDelete = #if MC_VERSION >= "12111" minecraft.player.permissions().hasPermission(Permissions.COMMANDS_ADMIN) #else minecraft.player.hasPermissions(3) #endif
+                        || minecraft.player #if MC_VERSION >= "12111" .nameAndId().id() #else .getGameProfile().getId() #endif .equals(comment.initiator);
                 if (canDelete) {
                     yOffset += 16;
                     guiGraphics.blit(ATLAS_LOCATION, xOffsetR - 22 - 4 - 16, yOffset + 4, 16, 16,
@@ -238,7 +239,14 @@ public class CommentListScreen extends Screen implements IGuiCommon {
     }
 
     @Override
+#if MC_VERSION >= "12109"
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+#else
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+#endif
         int commentEntryWidth = Math.min(width - 100 - 20 - 10, 250);
         int bookWidth = subScreen == 3 ? width : commentEntryWidth + 100 + 20 + 10;
         int xOffset = (width - bookWidth) / 2;
@@ -246,8 +254,8 @@ public class CommentListScreen extends Screen implements IGuiCommon {
 
         if (subScreen == 3) {
             CommentEntry comment = commentForDetail;
-            boolean canDelete = minecraft.player.hasPermissions(3)
-                    || minecraft.player.getGameProfile().getId().equals(comment.initiator);
+            boolean canDelete = #if MC_VERSION >= "12111" minecraft.player.permissions().hasPermission(Permissions.COMMANDS_ADMIN) #else minecraft.player.hasPermissions(3) #endif
+                    || minecraft.player #if MC_VERSION >= "12111" .nameAndId().id() #else .getGameProfile().getId() #endif .equals(comment.initiator);
             if (canDelete) {
                 int deleteBtnX = 100 + 18, deleteBtnY = height - 20 - 22;
                 if (mouseX > deleteBtnX && mouseX < deleteBtnX + 20
@@ -295,7 +303,11 @@ public class CommentListScreen extends Screen implements IGuiCommon {
                 if (yOffset > height - 22) break;
             }
         }
+#if MC_VERSION >= "12109"
+        return super.mouseClicked(event, doubleClick);
+#else
         return super.mouseClicked(mouseX, mouseY, button);
+#endif
     }
 
     @Override

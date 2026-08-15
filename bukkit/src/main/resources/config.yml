@@ -1,0 +1,16 @@
+# WorldComment server settings — sent to mod clients in the client_config packet.
+# Marker usage: OP, CREATIVE or ALL
+allow-marker-usage: CREATIVE
+# Comment visibility: NEVER, ALWAYS or PREFERENCE
+comment-visibility-criteria: PREFERENCE
+# Marker visibility: NEVER, ALWAYS or PREFERENCE
+marker-visibility-criteria: ALWAYS
+# Globally disable image upload/download
+image-global-kill: false
+# JPEG quality (1-100) for re-compressing uploaded images before saving.
+# Lower = smaller files. Set to 0 to keep the original bytes unchanged.
+image-compression-quality: 90
+# Whether the screenshot key triggers comment placement
+screenshot-key-triggers-comment: true
+# Default visibility preference for new comments
+default-comment-visibility-preference: false

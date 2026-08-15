@@ -83,8 +83,13 @@ public class WidgetLabel extends AbstractWidget {
             }
 
             @Override
+#if MC_VERSION >= "12109"
+            public void onClick(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+                super.onClick(event, doubleClick);
+#else
             public void onClick(double d, double e) {
                 super.onClick(d, e);
+#endif
                 if (onClick != null) onClick.run();
             }
 

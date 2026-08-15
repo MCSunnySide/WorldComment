@@ -6,12 +6,16 @@ import cn.zbx1425.worldcomment.data.network.ThumbImage;
 import cn.zbx1425.worldcomment.data.network.upload.LocalStorageUploader;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.server.level.ServerPlayer;
 
 public class PacketImageUploadS2C {
 
-    public static final ResourceLocation IDENTIFIER = Main.id("image_upload");
+    public static final #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif IDENTIFIER = Main.id("image_upload");
 
     public static void send(ServerPlayer target, long jobId, ThumbImage image) {
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());

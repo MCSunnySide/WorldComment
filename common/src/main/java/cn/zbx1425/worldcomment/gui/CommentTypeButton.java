@@ -31,7 +31,9 @@ public class CommentTypeButton extends Button implements IGuiCommon {
     }
 
     @Override
-#if MC_VERSION >= "12000"
+#if MC_VERSION >= "12110"
+    protected void renderContents(GuiGraphics guiParam, int mouseX, int mouseY, float partialTick) {
+#elif MC_VERSION >= "12000"
     protected void renderWidget(GuiGraphics guiParam, int mouseX, int mouseY, float partialTick) {
 #else
     public void render(PoseStack guiParam, int mouseX, int mouseY, float partialTick) {

@@ -32,7 +32,11 @@ public class KeyMappingMixin {
     }
 
     @Inject(method = "matches", at = @At("RETURN"), cancellable = true)
+#if MC_VERSION >= "12109"
+    private void matches(net.minecraft.client.input.KeyEvent keyEvent, CallbackInfoReturnable<Boolean> cir) {
+#else
     private void matches(int keysym, int scancode, CallbackInfoReturnable<Boolean> cir) {
+#endif
         if (!cir.getReturnValue()) return;
         Options options = Minecraft.getInstance().options;
         if ((Object)this == options.keyScreenshot) {

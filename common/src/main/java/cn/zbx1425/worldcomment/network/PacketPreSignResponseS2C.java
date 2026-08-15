@@ -7,12 +7,16 @@ import cn.zbx1425.worldcomment.data.network.upload.LocalStorageUploader;
 import cn.zbx1425.worldcomment.data.network.upload.S3PreSignedUploader;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.server.level.ServerPlayer;
 
 public class PacketPreSignResponseS2C {
 
-    public static final ResourceLocation IDENTIFIER = Main.id("presign_response");
+    public static final #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif IDENTIFIER = Main.id("presign_response");
 
     public static void send(ServerPlayer target, long jobId, S3PreSignedUploader.PreSignResponse preSignResponse) {
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());

@@ -6,13 +6,17 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 
 public class CompatPacket {
 
-    public final ResourceLocation id;
+    public final #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif id;
 
-    public CompatPacket(ResourceLocation id) {
+    public CompatPacket(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif id) {
         this.id = id;
         this.TYPE = new CustomPacketPayload.Type<>(id);
     }

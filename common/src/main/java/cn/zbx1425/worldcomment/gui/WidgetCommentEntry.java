@@ -13,6 +13,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.locale.Language;
+#if MC_VERSION >= "12111" import net.minecraft.server.permissions.Permissions; #endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
@@ -97,7 +98,7 @@ public class WidgetCommentEntry extends AbstractWidget implements IGuiCommon {
         Component nameComponent = comment.initiatorName.isEmpty() ? Component.translatable("gui.worldcomment.anonymous")
                 : Component.literal(comment.initiatorName);
         String uuidToDisplay = comment.initiatorName.isEmpty()
-                ? (Minecraft.getInstance().player.hasPermissions(3) ? comment.initiator.toString() : "")
+                ? (#if MC_VERSION >= "12111" Minecraft.getInstance().player.permissions().hasPermission(Permissions.COMMANDS_ADMIN) #else Minecraft.getInstance().player.hasPermissions(3) #endif ? comment.initiator.toString() : "")
                 : "..." + comment.initiator.toString().substring(24);
         guiGraphics.drawString(font, nameComponent,
                 getX() + 34, getY() + 8, 0xFFFFFFFF, true);

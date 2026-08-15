@@ -13,7 +13,7 @@ import cn.zbx1425.worldcomment.data.client.ClientWorldData;
 import cn.zbx1425.worldcomment.gui.CommentListScreen;
 import cn.zbx1425.worldcomment.render.CommentWorldRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import cn.zbx1425.worldcomment.render.OverlayLayer;
 import net.fabricmc.api.ClientModInitializer;
@@ -47,9 +47,9 @@ public class MainFabricClient implements ClientModInitializer {
 				world_comment$lastFrameKeyPlayerListDown = false;
 			}
 
-			PoseStack matrices = context.matrixStack();
+			PoseStack matrices = context.matrices();
 			matrices.pushPose();
-			Vec3 cameraPos = context.camera().getPosition();
+			Vec3 cameraPos = context.gameRenderer().getMainCamera().position();
 			matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 			CommentWorldRenderer.renderComments(Minecraft.getInstance().renderBuffers().bufferSource(), matrices);
 			matrices.popPose();

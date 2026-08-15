@@ -3,7 +3,11 @@ package cn.zbx1425.worldcomment.data;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.longs.*;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.world.level.ChunkPos;
 
 import java.io.IOException;
@@ -11,11 +15,11 @@ import java.util.*;
 
 public class CommentCache {
 
-    Map<ResourceLocation, Long2ObjectMap<List<CommentEntry>>> regionIndex = new HashMap<>();
+    Map<#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif, Long2ObjectMap<List<CommentEntry>>> regionIndex = new HashMap<>();
     Map<UUID, List<CommentEntry>> playerIndex = new HashMap<>();
     Long2ObjectSortedMap<CommentEntry> timeIndex = new Long2ObjectAVLTreeMap<>(Comparator.reverseOrder());
 
-    public void loadRegion(ResourceLocation dimension, long region, byte[] data, boolean fromFile) {
+    public void loadRegion(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif dimension, long region, byte[] data, boolean fromFile) {
         synchronized (this) {
             List<CommentEntry> regionEntries = new ArrayList<>();
             FriendlyByteBuf src = new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
@@ -32,7 +36,7 @@ public class CommentCache {
         }
     }
 
-    public List<CommentEntry> queryRegion(ResourceLocation level, ChunkPos region) {
+    public List<CommentEntry> queryRegion(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif level, ChunkPos region) {
         synchronized (this) {
             return regionIndex
                     .getOrDefault(level, Long2ObjectMaps.emptyMap())

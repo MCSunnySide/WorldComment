@@ -8,7 +8,11 @@ import cn.zbx1425.worldcomment.gui.CommentListScreen;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
@@ -16,14 +20,14 @@ import java.util.List;
 
 public class PacketCollectionDataS2C {
 
-    public static final ResourceLocation IDENTIFIER = Main.id("collection_data");
+    public static final #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif IDENTIFIER = Main.id("collection_data");
 
     public static void send(ServerPlayer target, List<CommentEntry> data, long nonce) {
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         buffer.writeLong(nonce);
         buffer.writeInt(data.size());
         for (CommentEntry comment : data) {
-            buffer.writeResourceLocation(comment.level);
+            buffer.#if MC_VERSION >= "12111" writeIdentifier #else writeResourceLocation #endif(comment.level);
             comment.writeBuffer(buffer, false);
         }
         ServerPlatform.sendPacketToPlayer(target, IDENTIFIER, buffer);
@@ -36,7 +40,7 @@ public class PacketCollectionDataS2C {
             int commentSize = buffer.readInt();
             ArrayList<CommentEntry> comments = new ArrayList<>(commentSize);
             for (int j = 0; j < commentSize; j++) {
-                ResourceLocation level = buffer.readResourceLocation();
+                #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif level = buffer.#if MC_VERSION >= "12111" readIdentifier #else readResourceLocation #endif();
                 CommentEntry comment = new CommentEntry(level, buffer, false);
                 if (comment.deleted) continue;
                 comments.add(comment);

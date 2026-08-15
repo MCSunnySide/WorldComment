@@ -5,7 +5,11 @@ import cn.zbx1425.worldcomment.data.CommentEntry;
 import cn.zbx1425.worldcomment.data.ServerWorldMeta;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.world.level.ChunkPos;
 
 import java.io.FileOutputStream;
@@ -32,7 +36,9 @@ public class FileSerializer {
         } catch (FileAlreadyExistsException ignored) { }
         try (Stream<Path> levelFiles = Files.list(basePath.resolve("region"))) {
             for (Path levelPath : levelFiles.toList()) {
-#if MC_VERSION >= "12100"
+#if MC_VERSION >= "12111"
+                Identifier dimension = Identifier.parse(levelPath.getFileName().toString().replace("+", ":"));
+#elif MC_VERSION >= "12100"
                 ResourceLocation dimension = ResourceLocation.parse(levelPath.getFileName().toString().replace("+", ":"));
 #else
                 ResourceLocation dimension = new ResourceLocation(levelPath.getFileName().toString().replace("+", ":"));
@@ -59,12 +65,12 @@ public class FileSerializer {
         }
     }
 
-    private Path getLevelPath(ResourceLocation dimension) {
+    private Path getLevelPath(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif dimension) {
         return basePath.resolve("region")
                 .resolve(dimension.getNamespace() + "+" + dimension.getPath());
     }
 
-    private Path getLevelRegionPath(ResourceLocation dimension, ChunkPos region) {
+    private Path getLevelRegionPath(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif dimension, ChunkPos region) {
         return basePath.resolve("region")
                 .resolve(dimension.getNamespace() + "+" + dimension.getPath())
                 .resolve("r." + region.x + "." + region.z + ".bin");

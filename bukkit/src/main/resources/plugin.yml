@@ -1,0 +1,44 @@
+name: WorldComment
+version: 0.5.0-rc.2
+main: cn.zbx1425.worldcomment.bukkit.WorldCommentPlugin
+api-version: '1.21'
+description: Bukkit server adapter for the WorldComment mod — lets vanilla WorldComment mod clients post and view location-bound comments and screenshots on a Paper/Spigot server.
+author: zbx1425
+website: https://www.zbx1425.cn
+commands:
+  wcs:
+    description: WorldComment server admin commands
+    usage: /wcs <query|rollback|restore|imageGlobalKill|reload> [...]
+permissions:
+  worldcomment.view:
+    description: Allows viewing world comments (region/collection queries)
+    default: true
+  worldcomment.comment.create:
+    description: Allows posting new comments
+    default: true
+  worldcomment.comment.like:
+    description: Allows liking comments
+    default: true
+  worldcomment.comment.delete:
+    description: Allows deleting own comments
+    default: true
+  worldcomment.comment.delete.any:
+    description: Allows deleting any player's comments
+    default: op
+  worldcomment.image.upload:
+    description: Allows uploading images with comments
+    default: true
+  worldcomment.image.download:
+    description: Allows downloading comment images
+    default: true
+  worldcomment.admin:
+    description: Allows using /wcs and bypassing WorldComment moderation checks
+    default: op
+    children:
+      worldcomment.view: true
+      worldcomment.comment.create: true
+      worldcomment.comment.like: true
+      worldcomment.comment.delete: true
+      worldcomment.comment.delete.any: true
+      worldcomment.image.upload: true
+      worldcomment.image.download: true

@@ -3,7 +3,11 @@ package cn.zbx1425.worldcomment;
 
 import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.network.FriendlyByteBuf;
+#if MC_VERSION >= "12111"
+import net.minecraft.resources.Identifier;
+#else
 import net.minecraft.resources.ResourceLocation;
+#endif
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,12 +21,12 @@ public class ServerPlatform {
     }
 
     @ExpectPlatform
-    public static void registerPacket(ResourceLocation resourceLocation) {
+    public static void registerPacket(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif resourceLocation) {
         throw new AssertionError();
     }
 
     @ExpectPlatform
-    public static void registerNetworkReceiver(ResourceLocation resourceLocation, C2SPacketHandler packetCallback) {
+    public static void registerNetworkReceiver(#if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif resourceLocation, C2SPacketHandler packetCallback) {
         throw new AssertionError();
     }
 
@@ -52,7 +56,7 @@ public class ServerPlatform {
     }
 
     @ExpectPlatform
-    public static void sendPacketToPlayer(ServerPlayer player, ResourceLocation id, FriendlyByteBuf packet) {
+    public static void sendPacketToPlayer(ServerPlayer player, #if MC_VERSION >= "12111" Identifier #else ResourceLocation #endif id, FriendlyByteBuf packet) {
         throw new AssertionError();
     }
 
